@@ -30,7 +30,10 @@ import com.example.porradam.ui.theme.MontserratFontFamily
 import com.example.porradam.ui.theme.components.Partido
 
 @Composable
-fun Jornada(modifier: Modifier = Modifier) {
+fun Jornada(
+    modifier: Modifier = Modifier,
+    alias: String = "Usuario"
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -45,7 +48,7 @@ fun Jornada(modifier: Modifier = Modifier) {
             fontSize = 26.sp
         )
         Text(
-            text = "Tu porra para esta jornada",
+            text = "¡Hola, $alias! Tu porra para esta jornada",
             color = Color.White.copy(alpha = 0.9f),
             fontSize = 13.sp
         )

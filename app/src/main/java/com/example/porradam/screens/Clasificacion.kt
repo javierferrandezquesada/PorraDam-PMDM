@@ -41,12 +41,15 @@ private data class FilaClasificacionData(
 )
 
 @Composable
-fun Clasificacion(modifier: Modifier = Modifier) {
+fun Clasificacion(
+    modifier: Modifier = Modifier,
+    alias: String = "mcoma"
+) {
     val listaParticipantes = listOf(
         FilaClasificacionData(1, "LUCÍA R.", "L", Color(0xFFE0E7FF), 45, esLider = true),
         FilaClasificacionData(2, "PabloDev", "P", Color(0xFFDBEAFE), 41),
         FilaClasificacionData(3, "Nerea_K", "N", Color(0xFFFEE2E2), 40),
-        FilaClasificacionData(4, "Tú · mcoma", "T", Color(0xFFD1FAE5), 38, esDestacado = true),
+        FilaClasificacionData(4, "Tú · $alias", "T", Color(0xFFD1FAE5), 38, esDestacado = true),
         FilaClasificacionData(5, "Hugo M.", "H", Color(0xFFFEF3C7), 35),
         FilaClasificacionData(6, "Aitana", "A", Color(0xFFF3E8FF), 33),
         FilaClasificacionData(7, "xavier.dev", "X", Color(0xFFCFFAFE), 30),
@@ -223,4 +226,4 @@ private fun InsigniaPosicion(numero: Int, fondo: Color, textoColor: Color) {
             color = textoColor
         )
     }
-}
+} 

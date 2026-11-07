@@ -37,9 +37,9 @@ fun PantallaPrincipal(alias: String, modifier: Modifier = Modifier) {
         ) { innerPadding ->
             val m = Modifier.padding(innerPadding)
             when (pestana) {
-                Pestanas.JORNADA -> Jornada(m)
-                Pestanas.RESULTADOS -> Resultados(m)
-                Pestanas.CLASIFICACION -> Clasificacion(m)
+                Pestanas.JORNADA -> Jornada(modifier = m, alias = alias)
+                Pestanas.RESULTADOS -> Resultados(modifier = m)
+                Pestanas.CLASIFICACION -> Clasificacion(modifier = m, alias = alias)
             }
         }
     }

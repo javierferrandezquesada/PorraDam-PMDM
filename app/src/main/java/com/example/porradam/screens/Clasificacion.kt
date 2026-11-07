@@ -226,4 +226,4 @@ private fun InsigniaPosicion(numero: Int, fondo: Color, textoColor: Color) {
             color = textoColor
         )
     }
-} 
+}

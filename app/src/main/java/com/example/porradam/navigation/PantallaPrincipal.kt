@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.example.porradam.screens.Clasificacion
 import com.example.porradam.screens.Jornada
+import com.example.porradam.screens.Perfil
 import com.example.porradam.screens.Resultados
 import com.example.porradam.ui.theme.components.Background
 import com.example.porradam.ui.theme.components.PorraNavigationBar
@@ -40,6 +41,7 @@ fun PantallaPrincipal(alias: String, modifier: Modifier = Modifier) {
                 Pestanas.JORNADA -> Jornada(modifier = m, alias = alias)
                 Pestanas.RESULTADOS -> Resultados(modifier = m)
                 Pestanas.CLASIFICACION -> Clasificacion(modifier = m, alias = alias)
+                Pestanas.PERFIL -> Perfil(modifier = m)
             }
         }
     }

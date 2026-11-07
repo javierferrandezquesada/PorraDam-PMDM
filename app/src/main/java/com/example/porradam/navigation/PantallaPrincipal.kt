@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.example.porradam.screens.Clasificacion
 import com.example.porradam.screens.Jornada
 import com.example.porradam.screens.Resultados
 
@@ -44,9 +45,10 @@ fun PantallaPrincipal(alias: String, modifier: Modifier = Modifier){
         }
     ) { innerPadding ->
         val m = Modifier.padding(innerPadding)
-        when(pestana){
+        when (pestana) {
             Pestanas.JORNADA -> Jornada(m)
             Pestanas.RESULTADOS -> Resultados(m)
+            Pestanas.CLASIFICACION -> Clasificacion(m)
         }
     }
 }

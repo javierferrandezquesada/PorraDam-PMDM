@@ -53,10 +53,10 @@ fun Partido(
         // Fila Equipo Local
         FilaEquipo(
             nombreEquipo = equipoLocal,
-            escudoRes = escudoLocal,
+            escudoRecurso = escudoLocal,
             goles = golesLocal,
-            onIncrement = { golesLocal++ },
-            onDecrement = { if (golesLocal > 0) golesLocal-- }
+            alIncrementar = { golesLocal++ },
+            alDecrementar = { if (golesLocal > 0) golesLocal-- }
         )
 
         Spacer(modifier = Modifier.height(6.dp))
@@ -64,10 +64,10 @@ fun Partido(
         // Fila Equipo Visitante
         FilaEquipo(
             nombreEquipo = equipoVisitante,
-            escudoRes = escudoVisitante,
+            escudoRecurso = escudoVisitante,
             goles = golesVisitante,
-            onIncrement = { golesVisitante++ },
-            onDecrement = { if (golesVisitante > 0) golesVisitante-- }
+            alIncrementar = { golesVisitante++ },
+            alDecrementar = { if (golesVisitante > 0) golesVisitante-- }
         )
 
         HorizontalDivider(
@@ -81,10 +81,10 @@ fun Partido(
 @Composable
 private fun FilaEquipo(
     nombreEquipo: String,
-    @DrawableRes escudoRes: Int?,
+    @DrawableRes escudoRecurso: Int?,
     goles: Int,
-    onIncrement: () -> Unit,
-    onDecrement: () -> Unit
+    alIncrementar: () -> Unit,
+    alDecrementar: () -> Unit
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -96,9 +96,9 @@ private fun FilaEquipo(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.weight(1f)
         ) {
-            if (escudoRes != null) {
+            if (escudoRecurso != null) {
                 Image(
-                    painter = painterResource(id = escudoRes),
+                    painter = painterResource(id = escudoRecurso),
                     contentDescription = nombreEquipo,
                     modifier = Modifier.size(28.dp)
                 )
@@ -154,7 +154,7 @@ private fun FilaEquipo(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Surface(
-                    onClick = onIncrement,
+                    onClick = alIncrementar,
                     shape = RoundedCornerShape(6.dp),
                     color = Color(0xFFF8FAFC),
                     border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
@@ -171,7 +171,7 @@ private fun FilaEquipo(
                 }
 
                 Surface(
-                    onClick = onDecrement,
+                    onClick = alDecrementar,
                     shape = RoundedCornerShape(6.dp),
                     color = Color(0xFFF8FAFC),
                     border = BorderStroke(1.dp, Color(0xFFE2E8F0)),

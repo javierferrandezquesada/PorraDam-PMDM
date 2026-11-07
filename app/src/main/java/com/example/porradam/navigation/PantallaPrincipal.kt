@@ -1,6 +1,5 @@
 package com.example.porradam.navigation
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -23,16 +22,11 @@ import com.example.porradam.ui.theme.components.PorraTopAppBar
 fun PantallaPrincipal(alias: String, modifier: Modifier = Modifier) {
     var pestana by rememberSaveable { mutableStateOf(Pestanas.JORNADA) }
 
-    BackHandler(enabled = pestana != Pestanas.JORNADA) {
-        pestana = Pestanas.JORNADA
-    }
-
     Box(modifier = modifier.fillMaxSize()) {
-        // Fondo de pantalla del estadio
         Background(modifier = Modifier.fillMaxSize())
 
         Scaffold(
-            containerColor = Color.Transparent, // Permite ver el fondo detrás del Scaffold
+            containerColor = Color.Transparent,
             topBar = { PorraTopAppBar(puntos = 38) },
             bottomBar = {
                 PorraNavigationBar(

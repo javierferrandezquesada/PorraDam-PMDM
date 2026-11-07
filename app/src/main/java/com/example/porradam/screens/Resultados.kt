@@ -35,23 +35,31 @@ import com.example.porradam.ui.theme.MontserratFontFamily
 
 private data class DatosPartidoResultado(
     val equipoLocal: String,
-    @DrawableRes val escudoLocal: Int,
+    val escudoLocal: Int,
     val golesLocal: Int,
     val equipoVisitante: String,
-    @DrawableRes val escudoVisitante: Int,
+    val escudoVisitante: Int,
     val golesVisitante: Int,
     val miPronostico: String,
-    val puntosObtenidos: Int
+    val textoPuntos: String,
+    val fondoPuntos: Color,
+    val colorTextoPuntos: Color
 )
 
 @Composable
 fun Resultados(modifier: Modifier = Modifier) {
+    // Definición de textos y colores
+    val verdeFondo = Color(0xFFD1FAE5)
+    val verdeTexto = Color(0xFF047857)
+    val rojoFondo = Color(0xFFFEE2E2)
+    val rojoTexto = Color(0xFFB91C1C)
+
     val listaPartidos = listOf(
-        DatosPartidoResultado("Atlético Madrid", R.drawable.escudo_atletico, 2, "Real Madrid", R.drawable.escudo_madrid, 1, "2 - 1", 8),
-        DatosPartidoResultado("FC Barcelona", R.drawable.escudo_barcelona, 3, "Villarreal CF", R.drawable.escudo_villarreal, 0, "2 - 0", 4),
-        DatosPartidoResultado("Sevilla FC", R.drawable.escudo_sevilla, 1, "Real Sociedad", R.drawable.escudo_realsociedad, 1, "1 - 0", 2),
-        DatosPartidoResultado("Betis", R.drawable.escudo_betis, 2, "Valencia CF", R.drawable.escudo_valencia, 1, "1 - 1", 0),
-        DatosPartidoResultado("Athletic Club", R.drawable.escudo_athletic, 1, "Celta de Vigo", R.drawable.escudo_celta, 0, "1 - 0", 8)
+        DatosPartidoResultado("Atlético Madrid", R.drawable.escudo_atletico, 2, "Real Madrid", R.drawable.escudo_madrid, 1, "2 - 1", "+8", verdeFondo, verdeTexto),
+        DatosPartidoResultado("FC Barcelona", R.drawable.escudo_barcelona, 3, "Villarreal CF", R.drawable.escudo_villarreal, 0, "2 - 0", "+4", verdeFondo, verdeTexto),
+        DatosPartidoResultado("Sevilla FC", R.drawable.escudo_sevilla, 1, "Real Sociedad", R.drawable.escudo_realsociedad, 1, "1 - 0", "+2", verdeFondo, verdeTexto),
+        DatosPartidoResultado("Betis", R.drawable.escudo_betis, 2, "Valencia CF", R.drawable.escudo_valencia, 1, "1 - 1", "0", rojoFondo, rojoTexto),
+        DatosPartidoResultado("Athletic Club", R.drawable.escudo_athletic, 1, "Celta de Vigo", R.drawable.escudo_celta, 0, "1 - 0", "+8", verdeFondo, verdeTexto)
     )
 
     Column(
@@ -216,20 +224,15 @@ private fun FilaPartidoResultado(partido: DatosPartidoResultado) {
 
             Spacer(modifier = Modifier.width(14.dp))
 
-            val sumaPuntos = partido.puntosObtenidos > 0
-            val fondoRecuadro = if (sumaPuntos) Color(0xFFD1FAE5) else Color(0xFFFEE2E2)
-            val colorTexto = if (sumaPuntos) Color(0xFF047857) else Color(0xFFB91C1C)
-            val textoPuntos = if (sumaPuntos) "+${partido.puntosObtenidos}" else "${partido.puntosObtenidos}"
-
             Box(
                 modifier = Modifier
-                    .background(fondoRecuadro, shape = RoundedCornerShape(10.dp))
+                    .background(partido.fondoPuntos, shape = RoundedCornerShape(10.dp))
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = textoPuntos,
-                    color = colorTexto,
+                    text = partido.textoPuntos,
+                    color = partido.colorTextoPuntos,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
                 )

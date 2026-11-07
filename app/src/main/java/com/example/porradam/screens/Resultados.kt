@@ -32,10 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.porradam.R
 import com.example.porradam.ui.theme.MontserratFontFamily
-import com.example.porradam.ui.theme.components.Background
 
-// Estructura de datos sencilla para cada partido de la lista
-data class DatosPartidoResultado(
+private data class DatosPartidoResultado(
     val equipoLocal: String,
     @DrawableRes val escudoLocal: Int,
     val golesLocal: Int,
@@ -48,7 +46,6 @@ data class DatosPartidoResultado(
 
 @Composable
 fun Resultados(modifier: Modifier = Modifier) {
-    // Lista estática con los datos exactos del diseño
     val listaPartidos = listOf(
         DatosPartidoResultado("Atlético Madrid", R.drawable.escudo_atletico, 2, "Real Madrid", R.drawable.escudo_madrid, 1, "2 - 1", 8),
         DatosPartidoResultado("FC Barcelona", R.drawable.escudo_barcelona, 3, "Villarreal CF", R.drawable.escudo_villarreal, 0, "2 - 0", 4),
@@ -57,98 +54,91 @@ fun Resultados(modifier: Modifier = Modifier) {
         DatosPartidoResultado("Athletic Club", R.drawable.escudo_athletic, 1, "Celta de Vigo", R.drawable.escudo_celta, 0, "1 - 0", 8)
     )
 
-    Box(modifier = modifier.fillMaxSize()) {
-        Background(modifier = Modifier.fillMaxSize())
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Título y selector de jornada
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = "Resultados",
-                        color = Color.White,
-                        fontFamily = MontserratFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 26.sp
-                    )
-                    Text(
-                        text = "Resultados oficiales y puntos obtenidos",
-                        color = Color.White.copy(alpha = 0.9f),
-                        fontSize = 13.sp
-                    )
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color.White.copy(alpha = 0.25f)
-                ) {
-                    Text(
-                        text = "Jornada 1 ▾",
-                        color = Color.White,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                    )
-                }
+            Column {
+                Text(
+                    text = "Resultados",
+                    color = Color.White,
+                    fontFamily = MontserratFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 26.sp
+                )
+                Text(
+                    text = "Resultados oficiales y puntos obtenidos",
+                    color = Color.White.copy(alpha = 0.9f),
+                    fontSize = 13.sp
+                )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Tarjeta blanca con la lista de resultados
-            Card(
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-                modifier = Modifier.fillMaxWidth()
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color.White.copy(alpha = 0.25f)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    listaPartidos.forEachIndexed { indice, partido ->
-                        FilaPartidoResultado(partido = partido)
-                        if (indice < listaPartidos.size - 1) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(vertical = 10.dp),
-                                color = Color(0xFFF1F5F9)
-                            )
-                        }
-                    }
+                Text(
+                    text = "Jornada 1 ▾",
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                )
+            }
+        }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-                    // Fila inferior: Total acumulado de la jornada
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Color(0xFFF8FAFC), shape = RoundedCornerShape(14.dp))
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(text = "⭐", fontSize = 16.sp)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Total jornada",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp,
-                                color = Color.Black
-                            )
-                        }
-                        Text(
-                            text = "+22 pts",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
-                            color = Color(0xFF10B981)
+        Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                listaPartidos.forEachIndexed { indice, partido ->
+                    FilaPartidoResultado(partido = partido)
+                    if (indice < listaPartidos.size - 1) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 10.dp),
+                            color = Color(0xFFF1F5F9)
                         )
                     }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFFF8FAFC), shape = RoundedCornerShape(14.dp))
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = "⭐", fontSize = 16.sp)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Total jornada",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            color = Color.Black
+                        )
+                    }
+                    Text(
+                        text = "+22 pts",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        color = Color(0xFF10B981)
+                    )
                 }
             }
         }
@@ -162,9 +152,7 @@ private fun FilaPartidoResultado(partido: DatosPartidoResultado) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        // Nombres de equipos, escudos y pronóstico
         Column(modifier = Modifier.weight(1f)) {
-            // Equipo Local
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
                     painter = painterResource(id = partido.escudoLocal),
@@ -182,7 +170,6 @@ private fun FilaPartidoResultado(partido: DatosPartidoResultado) {
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            // Equipo Visitante
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
                     painter = painterResource(id = partido.escudoVisitante),
@@ -208,7 +195,6 @@ private fun FilaPartidoResultado(partido: DatosPartidoResultado) {
             )
         }
 
-        // Marcadores y recuadro de puntos
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(
                 horizontalAlignment = Alignment.End,
@@ -230,7 +216,6 @@ private fun FilaPartidoResultado(partido: DatosPartidoResultado) {
 
             Spacer(modifier = Modifier.width(14.dp))
 
-            // Estilos del recuadro de puntos (verde si suma puntos, rojo si es 0)
             val sumaPuntos = partido.puntosObtenidos > 0
             val fondoRecuadro = if (sumaPuntos) Color(0xFFD1FAE5) else Color(0xFFFEE2E2)
             val colorTexto = if (sumaPuntos) Color(0xFF047857) else Color(0xFFB91C1C)

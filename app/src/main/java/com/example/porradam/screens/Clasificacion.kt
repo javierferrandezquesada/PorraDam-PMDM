@@ -29,7 +29,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.porradam.ui.theme.MontserratFontFamily
-import com.example.porradam.ui.theme.components.Background
 
 private data class FilaClasificacionData(
     val posicion: Int,
@@ -43,7 +42,6 @@ private data class FilaClasificacionData(
 
 @Composable
 fun Clasificacion(modifier: Modifier = Modifier) {
-    // Datos estáticos exactos del diseño
     val listaParticipantes = listOf(
         FilaClasificacionData(1, "LUCÍA R.", "L", Color(0xFFE0E7FF), 45, esLider = true),
         FilaClasificacionData(2, "PabloDev", "P", Color(0xFFDBEAFE), 41),
@@ -57,90 +55,82 @@ fun Clasificacion(modifier: Modifier = Modifier) {
         FilaClasificacionData(10, "Dani_804", "D", Color(0xFFFFEDD5), 19)
     )
 
-    Box(modifier = modifier.fillMaxSize()) {
-        Background(modifier = Modifier.fillMaxSize())
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Cabecera: Título y filtro desplegable
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Text(
+                text = "Clasificación",
+                color = Color.White,
+                fontFamily = MontserratFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 26.sp
+            )
+
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color.White.copy(alpha = 0.25f)
             ) {
                 Text(
-                    text = "Clasificación",
+                    text = "General ▾",
                     color = Color.White,
-                    fontFamily = MontserratFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 26.sp
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                 )
+            }
+        }
 
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color.White.copy(alpha = 0.25f)
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "General ▾",
-                        color = Color.White,
+                        text = "#",
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        color = Color(0xFF94A3B8),
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.width(36.dp)
+                    )
+                    Text(
+                        text = "Participante",
+                        fontSize = 12.sp,
+                        color = Color(0xFF94A3B8),
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = "Puntos",
+                        fontSize = 12.sp,
+                        color = Color(0xFF94A3B8),
+                        fontWeight = FontWeight.Bold
                     )
                 }
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                HorizontalDivider(color = Color(0xFFF1F5F9))
 
-            // Tarjeta principal blanca
-            Card(
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    // Encabezados de la tabla
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "#",
-                            fontSize = 12.sp,
-                            color = Color(0xFF94A3B8),
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.width(36.dp)
-                        )
-                        Text(
-                            text = "Participante",
-                            fontSize = 12.sp,
-                            color = Color(0xFF94A3B8),
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            text = "Puntos",
-                            fontSize = 12.sp,
-                            color = Color(0xFF94A3B8),
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                Spacer(modifier = Modifier.height(6.dp))
 
-                    HorizontalDivider(color = Color(0xFFF1F5F9))
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    // Filas estáticas de la tabla
-                    listaParticipantes.forEach { participante ->
-                        FilaParticipanteEstatica(participante)
-                    }
+                listaParticipantes.forEach { participante ->
+                    FilaParticipanteEstatica(participante)
                 }
             }
         }
@@ -158,7 +148,6 @@ private fun FilaParticipanteEstatica(participante: FilaClasificacionData) {
             .padding(vertical = 6.dp, horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Posición (#)
         Box(
             modifier = Modifier.width(36.dp),
             contentAlignment = Alignment.CenterStart
@@ -177,7 +166,6 @@ private fun FilaParticipanteEstatica(participante: FilaClasificacionData) {
             }
         }
 
-        // Avatar + Nombre + Corona del líder
         Row(
             modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically
@@ -211,7 +199,6 @@ private fun FilaParticipanteEstatica(participante: FilaClasificacionData) {
             }
         }
 
-        // Puntos
         Text(
             text = "${participante.puntos}",
             fontSize = 15.sp,

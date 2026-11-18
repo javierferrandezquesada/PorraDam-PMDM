@@ -22,41 +22,76 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.porradam.data.Participante
+import com.example.porradam.data.PorraDePrueba
+import com.example.porradam.data.leerParticipantes
 import com.example.porradam.ui.theme.MontserratFontFamily
 
-private data class FilaClasificacionData(
-    val posicion: Int,
-    val nombre: String,
-    val inicial: String,
-    val colorAvatar: Color,
-    val puntos: Int,
-    val esDestacado: Boolean = false,
-    val esLider: Boolean = false
-)
+class ClasificacionViewModel : ViewModel() {
+    val participantes = mutableStateListOf<Participante>()
+    private var cargado = false
+
+    fun cargar(lista: List<Participante>) {
+        if (cargado) return
+        participantes.addAll(lista)
+        cargado = true
+    }
+
+    /* Si quisieras cargar los participantes desde el object en vez del JSON:
+    init {
+        participantes.addAll(PorraDePrueba.participantes)
+    }
+    */
+}
+
+@Composable
+fun ClasificacionRuta(
+    alias: String,
+    modifier: Modifier = Modifier,
+    vm: ClasificacionViewModel = viewModel()
+) {
+    val contexto = LocalContext.current
+    LaunchedEffect(Unit) {
+        vm.cargar(leerParticipantes(contexto))
+    }
+
+    Clasificacion(
+        participantes = vm.participantes,
+        alias = alias,
+        modifier = modifier
+    )
+}
 
 @Composable
 fun Clasificacion(
-    modifier: Modifier = Modifier,
-    alias: String = "mcoma"
+    participantes: List<Participante>,
+    alias: String,
+    modifier: Modifier = Modifier
 ) {
-    val listaParticipantes = listOf(
-        FilaClasificacionData(1, "LUCÍA R.", "L", Color(0xFFE0E7FF), 45, esLider = true),
-        FilaClasificacionData(2, "PabloDev", "P", Color(0xFFDBEAFE), 41),
-        FilaClasificacionData(3, "Nerea_K", "N", Color(0xFFFEE2E2), 40),
-        FilaClasificacionData(4, "Tú · $alias", "T", Color(0xFFD1FAE5), 38, esDestacado = true),
-        FilaClasificacionData(5, "Hugo M.", "H", Color(0xFFFEF3C7), 35),
-        FilaClasificacionData(6, "Aitana", "A", Color(0xFFF3E8FF), 33),
-        FilaClasificacionData(7, "xavier.dev", "X", Color(0xFFCFFAFE), 30),
-        FilaClasificacionData(8, "Iván G.", "I", Color(0xFFDCFCE7), 27),
-        FilaClasificacionData(9, "Sara P.", "S", Color(0xFFE0E7FF), 26),
-        FilaClasificacionData(10, "Dani_804", "D", Color(0xFFFFEDD5), 19)
+    val coloresAvatar = listOf(
+        Color(0xFFE0E7FF),
+        Color(0xFFDBEAFE),
+        Color(0xFFFEE2E2),
+        Color(0xFFFEF3C7),
+        Color(0xFFF3E8FF),
+        Color(0xFFCFFAFE),
+        Color(0xFFDCFCE7),
+        Color(0xFFFFEDD5)
     )
+
+    val listaCompleta = (participantes + Participante("Tú · $alias", 38))
+        .sortedByDescending { it.puntos }
 
     Column(
         modifier = modifier
@@ -132,8 +167,28 @@ fun Clasificacion(
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                listaParticipantes.forEach { participante ->
-                    FilaParticipanteEstatica(participante)
+                listaCompleta.forEachIndexed { indice, participante ->
+                    val esDestacado = participante.nombre.startsWith("Tú ·")
+                    val inicial = if (esDestacado) {
+                        alias.firstOrNull()?.uppercase() ?: "T"
+                    } else {
+                        participante.nombre.firstOrNull()?.uppercase() ?: "?"
+                    }
+                    val colorAvatar = if (esDestacado) {
+                        Color(0xFFD1FAE5)
+                    } else {
+                        coloresAvatar[indice % coloresAvatar.size]
+                    }
+
+                    FilaParticipante(
+                        posicion = indice + 1,
+                        nombre = participante.nombre,
+                        inicial = inicial,
+                        colorAvatar = colorAvatar,
+                        puntos = participante.puntos,
+                        esDestacado = esDestacado,
+                        esLider = indice == 0
+                    )
                 }
             }
         }
@@ -141,8 +196,16 @@ fun Clasificacion(
 }
 
 @Composable
-private fun FilaParticipanteEstatica(participante: FilaClasificacionData) {
-    val fondoFila = if (participante.esDestacado) Color(0xFFDCFCE7) else Color.Transparent
+private fun FilaParticipante(
+    posicion: Int,
+    nombre: String,
+    inicial: String,
+    colorAvatar: Color,
+    puntos: Int,
+    esDestacado: Boolean,
+    esLider: Boolean
+) {
+    val fondoFila = if (esDestacado) Color(0xFFDCFCE7) else Color.Transparent
 
     Row(
         modifier = Modifier
@@ -155,12 +218,12 @@ private fun FilaParticipanteEstatica(participante: FilaClasificacionData) {
             modifier = Modifier.width(36.dp),
             contentAlignment = Alignment.CenterStart
         ) {
-            when (participante.posicion) {
+            when (posicion) {
                 1 -> InsigniaPosicion(numero = 1, fondo = Color(0xFFFEF3C7), textoColor = Color(0xFFD97706))
                 2 -> InsigniaPosicion(numero = 2, fondo = Color(0xFFE2E8F0), textoColor = Color(0xFF475569))
                 3 -> InsigniaPosicion(numero = 3, fondo = Color(0xFFFFEDD5), textoColor = Color(0xFFC2410C))
                 else -> Text(
-                    text = "${participante.posicion}",
+                    text = "$posicion",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Black,
@@ -176,11 +239,11 @@ private fun FilaParticipanteEstatica(participante: FilaClasificacionData) {
             Box(
                 modifier = Modifier
                     .size(32.dp)
-                    .background(participante.colorAvatar, shape = CircleShape),
+                    .background(colorAvatar, shape = CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = participante.inicial,
+                    text = inicial,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF1E293B)
@@ -190,20 +253,20 @@ private fun FilaParticipanteEstatica(participante: FilaClasificacionData) {
             Spacer(modifier = Modifier.width(10.dp))
 
             Text(
-                text = participante.nombre,
+                text = nombre,
                 fontSize = 14.sp,
-                fontWeight = if (participante.esDestacado) FontWeight.Bold else FontWeight.Medium,
+                fontWeight = if (esDestacado) FontWeight.Bold else FontWeight.Medium,
                 color = Color.Black
             )
 
-            if (participante.esLider) {
+            if (esLider) {
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(text = "👑", fontSize = 12.sp)
             }
         }
 
         Text(
-            text = "${participante.puntos}",
+            text = "$puntos",
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
             color = Color.Black

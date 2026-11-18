@@ -25,14 +25,35 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.porradam.R
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.porradam.data.JornadaPorra
+import com.example.porradam.data.PorraDePrueba
 import com.example.porradam.ui.theme.MontserratFontFamily
 import com.example.porradam.ui.theme.components.Partido
 
+class JornadaViewModel : ViewModel() {
+    val jornadaActual: JornadaPorra = PorraDePrueba.jornadas.first()
+}
+
+@Composable
+fun JornadaRuta(
+    alias: String,
+    modifier: Modifier = Modifier,
+    vm: JornadaViewModel = viewModel()
+) {
+    Jornada(
+        alias = alias,
+        jornada = vm.jornadaActual,
+        modifier = modifier
+    )
+}
+
 @Composable
 fun Jornada(
-    modifier: Modifier = Modifier,
-    alias: String = "Usuario"
+    alias: String,
+    jornada: JornadaPorra,
+    modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
@@ -41,7 +62,7 @@ fun Jornada(
             .padding(16.dp)
     ) {
         Text(
-            text = "Jornada 1",
+            text = jornada.titulo,
             color = Color.White,
             fontFamily = MontserratFontFamily,
             fontWeight = FontWeight.Bold,
@@ -63,7 +84,7 @@ fun Jornada(
                 modifier = Modifier.padding(end = 6.dp)
             )
             Text(
-                text = "Se cierra el: Sáb 12 oct · 16:00",
+                text = "Se cierra el: ${jornada.fechaCierre}",
                 color = Color.White.copy(alpha = 0.8f),
                 fontSize = 12.sp
             )
@@ -78,36 +99,14 @@ fun Jornada(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Partido(
-                    equipoLocal = "Atlético Madrid",
-                    escudoLocal = R.drawable.escudo_atletico,
-                    equipoVisitante = "Real Madrid",
-                    escudoVisitante = R.drawable.escudo_madrid
-                )
-                Partido(
-                    equipoLocal = "FC Barcelona",
-                    escudoLocal = R.drawable.escudo_barcelona,
-                    equipoVisitante = "Villarreal CF",
-                    escudoVisitante = R.drawable.escudo_villarreal
-                )
-                Partido(
-                    equipoLocal = "Sevilla FC",
-                    escudoLocal = R.drawable.escudo_sevilla,
-                    equipoVisitante = "Real Sociedad",
-                    escudoVisitante = R.drawable.escudo_realsociedad
-                )
-                Partido(
-                    equipoLocal = "Betis",
-                    escudoLocal = R.drawable.escudo_betis,
-                    equipoVisitante = "Valencia CF",
-                    escudoVisitante = R.drawable.escudo_valencia
-                )
-                Partido(
-                    equipoLocal = "Athletic Club",
-                    escudoLocal = R.drawable.escudo_athletic,
-                    equipoVisitante = "Celta de Vigo",
-                    escudoVisitante = R.drawable.escudo_celta
-                )
+                jornada.partidos.forEach { partido ->
+                    Partido(
+                        equipoLocal = partido.equipoLocal,
+                        escudoLocal = partido.escudoLocal,
+                        equipoVisitante = partido.equipoVisitante,
+                        escudoVisitante = partido.escudoVisitante
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(16.dp))
 

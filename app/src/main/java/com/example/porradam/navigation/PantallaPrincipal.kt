@@ -5,24 +5,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.example.porradam.screens.Clasificacion
-import com.example.porradam.screens.Jornada
+import com.example.porradam.screens.ClasificacionRuta
+import com.example.porradam.screens.JornadaRuta
 import com.example.porradam.screens.Perfil
-import com.example.porradam.screens.Resultados
+import com.example.porradam.screens.ResultadosRuta
 import com.example.porradam.ui.theme.components.Background
 import com.example.porradam.ui.theme.components.PorraNavigationBar
 import com.example.porradam.ui.theme.components.PorraTopAppBar
 
 @Composable
-fun PantallaPrincipal(alias: String, modifier: Modifier = Modifier) {
-    var pestana by rememberSaveable { mutableStateOf(Pestanas.JORNADA) }
-
+fun PantallaPrincipal(
+    alias: String,
+    pestana: Pestanas,
+    onPestanaSelected: (Pestanas) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Box(modifier = modifier.fillMaxSize()) {
         Background(modifier = Modifier.fillMaxSize())
 
@@ -32,15 +31,15 @@ fun PantallaPrincipal(alias: String, modifier: Modifier = Modifier) {
             bottomBar = {
                 PorraNavigationBar(
                     pestanaActual = pestana,
-                    onPestanaSelected = { pestana = it }
+                    onPestanaSelected = onPestanaSelected
                 )
             }
         ) { innerPadding ->
             val m = Modifier.padding(innerPadding)
             when (pestana) {
-                Pestanas.JORNADA -> Jornada(modifier = m, alias = alias)
-                Pestanas.RESULTADOS -> Resultados(modifier = m)
-                Pestanas.CLASIFICACION -> Clasificacion(modifier = m, alias = alias)
+                Pestanas.JORNADA -> JornadaRuta(alias = alias, modifier = m)
+                Pestanas.RESULTADOS -> ResultadosRuta(modifier = m)
+                Pestanas.CLASIFICACION -> ClasificacionRuta(alias = alias, modifier = m)
                 Pestanas.PERFIL -> Perfil(modifier = m)
             }
         }

@@ -12,5 +12,4 @@ enum class Pestanas(val titulo: String, val icono: ImageVector) {
     RESULTADOS("Resultados", Icons.Default.CheckCircle),
     CLASIFICACION("Clasificación", Icons.Default.BarChart),
     PERFIL("Perfil", Icons.Default.Person)
-
 }

@@ -3,24 +3,44 @@ package com.example.porradam.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.porradam.screens.PantallaBienvenida
 
-@Composable
-fun PorraApp(modifier: Modifier = Modifier){
-    var alias by rememberSaveable { mutableStateOf<String?>(null) }
+class SesionViewModel : ViewModel() {
+    var alias by mutableStateOf<String?>(null)
+        private set
 
-    val actual = alias
-    if (actual == null){
+    var pestanaActual by mutableStateOf(Pestanas.JORNADA)
+        private set
+
+    fun entrar(nombre: String) {
+        alias = nombre.ifBlank { "Sin Usuario" }
+    }
+
+    fun cambiarPestana(nueva: Pestanas) {
+        pestanaActual = nueva
+    }
+}
+
+@Composable
+fun PorraApp(
+    modifier: Modifier = Modifier,
+    vm: SesionViewModel = viewModel()
+) {
+    val actual = vm.alias
+    if (actual == null) {
         PantallaBienvenida(
-            onEntrar = { nombre -> alias = nombre },
+            onEntrar = vm::entrar,
             modifier = modifier
         )
     } else {
         PantallaPrincipal(
             alias = actual,
+            pestana = vm.pestanaActual,
+            onPestanaSelected = vm::cambiarPestana,
             modifier = modifier
         )
     }

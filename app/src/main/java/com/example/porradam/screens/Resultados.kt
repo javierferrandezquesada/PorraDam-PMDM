@@ -1,6 +1,5 @@
 package com.example.porradam.screens
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,37 +29,39 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.porradam.R
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.porradam.data.JornadaPorra
+import com.example.porradam.data.PorraDePrueba
 import com.example.porradam.ui.theme.MontserratFontFamily
 
-private data class DatosPartidoResultado(
-    val equipoLocal: String,
-    val escudoLocal: Int,
-    val golesLocal: Int,
-    val equipoVisitante: String,
-    val escudoVisitante: Int,
-    val golesVisitante: Int,
-    val miPronostico: String,
-    val textoPuntos: String,
-    val fondoPuntos: Color,
-    val colorTextoPuntos: Color
-)
+class ResultadosViewModel : ViewModel() {
+    val jornadaActual: JornadaPorra = PorraDePrueba.jornadas.first()
+    val totalPuntos: Int = jornadaActual.partidos.sumOf { it.puntos }
+}
 
 @Composable
-fun Resultados(modifier: Modifier = Modifier) {
-    // Definición de textos y colores
+fun ResultadosRuta(
+    modifier: Modifier = Modifier,
+    vm: ResultadosViewModel = viewModel()
+) {
+    Resultados(
+        jornada = vm.jornadaActual,
+        totalPuntos = vm.totalPuntos,
+        modifier = modifier
+    )
+}
+
+@Composable
+fun Resultados(
+    jornada: JornadaPorra,
+    totalPuntos: Int,
+    modifier: Modifier = Modifier
+) {
     val verdeFondo = Color(0xFFD1FAE5)
     val verdeTexto = Color(0xFF047857)
     val rojoFondo = Color(0xFFFEE2E2)
     val rojoTexto = Color(0xFFB91C1C)
-
-    val listaPartidos = listOf(
-        DatosPartidoResultado("Atlético Madrid", R.drawable.escudo_atletico, 2, "Real Madrid", R.drawable.escudo_madrid, 1, "2 - 1", "+8", verdeFondo, verdeTexto),
-        DatosPartidoResultado("FC Barcelona", R.drawable.escudo_barcelona, 3, "Villarreal CF", R.drawable.escudo_villarreal, 0, "2 - 0", "+4", verdeFondo, verdeTexto),
-        DatosPartidoResultado("Sevilla FC", R.drawable.escudo_sevilla, 1, "Real Sociedad", R.drawable.escudo_realsociedad, 1, "1 - 0", "+2", verdeFondo, verdeTexto),
-        DatosPartidoResultado("Betis", R.drawable.escudo_betis, 2, "Valencia CF", R.drawable.escudo_valencia, 1, "1 - 1", "0", rojoFondo, rojoTexto),
-        DatosPartidoResultado("Athletic Club", R.drawable.escudo_athletic, 1, "Celta de Vigo", R.drawable.escudo_celta, 0, "1 - 0", "+8", verdeFondo, verdeTexto)
-    )
 
     Column(
         modifier = modifier
@@ -93,7 +94,7 @@ fun Resultados(modifier: Modifier = Modifier) {
                 color = Color.White.copy(alpha = 0.25f)
             ) {
                 Text(
-                    text = "Jornada 1 ▾",
+                    text = "${jornada.titulo} ▾",
                     color = Color.White,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
@@ -111,9 +112,25 @@ fun Resultados(modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                listaPartidos.forEachIndexed { indice, partido ->
-                    FilaPartidoResultado(partido = partido)
-                    if (indice < listaPartidos.size - 1) {
+                jornada.partidos.forEachIndexed { indice, partido ->
+                    val fondo = if (partido.puntos > 0) verdeFondo else rojoFondo
+                    val colorTexto = if (partido.puntos > 0) verdeTexto else rojoTexto
+                    val textoPts = if (partido.puntos > 0) "+${partido.puntos}" else "0"
+
+                    FilaPartidoResultado(
+                        equipoLocal = partido.equipoLocal,
+                        escudoLocal = partido.escudoLocal,
+                        golesLocal = "${partido.golesLocal ?: 0}",
+                        equipoVisitante = partido.equipoVisitante,
+                        escudoVisitante = partido.escudoVisitante,
+                        golesVisitante = "${partido.golesVisitante ?: 0}",
+                        miPronostico = partido.miPronostico,
+                        textoPuntos = textoPts,
+                        fondoPuntos = fondo,
+                        colorTextoPuntos = colorTexto
+                    )
+
+                    if (indice < jornada.partidos.size - 1) {
                         HorizontalDivider(
                             modifier = Modifier.padding(vertical = 10.dp),
                             color = Color(0xFFF1F5F9)
@@ -142,7 +159,7 @@ fun Resultados(modifier: Modifier = Modifier) {
                         )
                     }
                     Text(
-                        text = "+22 pts",
+                        text = "+$totalPuntos pts",
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
                         color = Color(0xFF10B981)
@@ -154,7 +171,18 @@ fun Resultados(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun FilaPartidoResultado(partido: DatosPartidoResultado) {
+private fun FilaPartidoResultado(
+    equipoLocal: String,
+    escudoLocal: Int,
+    golesLocal: String,
+    equipoVisitante: String,
+    escudoVisitante: Int,
+    golesVisitante: String,
+    miPronostico: String,
+    textoPuntos: String,
+    fondoPuntos: Color,
+    colorTextoPuntos: Color
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -163,12 +191,12 @@ private fun FilaPartidoResultado(partido: DatosPartidoResultado) {
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
-                    painter = painterResource(id = partido.escudoLocal),
-                    contentDescription = partido.equipoLocal,
+                    painter = painterResource(id = escudoLocal),
+                    contentDescription = equipoLocal,
                     modifier = Modifier.size(24.dp)
                 )
                 Text(
-                    text = partido.equipoLocal,
+                    text = equipoLocal,
                     fontSize = 13.sp,
                     color = Color.Black,
                     fontWeight = FontWeight.Medium,
@@ -180,12 +208,12 @@ private fun FilaPartidoResultado(partido: DatosPartidoResultado) {
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
-                    painter = painterResource(id = partido.escudoVisitante),
-                    contentDescription = partido.equipoVisitante,
+                    painter = painterResource(id = escudoVisitante),
+                    contentDescription = equipoVisitante,
                     modifier = Modifier.size(24.dp)
                 )
                 Text(
-                    text = partido.equipoVisitante,
+                    text = equipoVisitante,
                     fontSize = 13.sp,
                     color = Color.Black,
                     fontWeight = FontWeight.Medium,
@@ -196,7 +224,7 @@ private fun FilaPartidoResultado(partido: DatosPartidoResultado) {
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Tu porra: ${partido.miPronostico}",
+                text = "Tu porra: $miPronostico",
                 fontSize = 11.sp,
                 color = Color(0xFF94A3B8),
                 modifier = Modifier.padding(start = 32.dp)
@@ -209,13 +237,13 @@ private fun FilaPartidoResultado(partido: DatosPartidoResultado) {
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "${partido.golesLocal}",
+                    text = golesLocal,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                     color = Color.Black
                 )
                 Text(
-                    text = "${partido.golesVisitante}",
+                    text = golesVisitante,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                     color = Color.Black
@@ -226,13 +254,13 @@ private fun FilaPartidoResultado(partido: DatosPartidoResultado) {
 
             Box(
                 modifier = Modifier
-                    .background(partido.fondoPuntos, shape = RoundedCornerShape(10.dp))
+                    .background(fondoPuntos, shape = RoundedCornerShape(10.dp))
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = partido.textoPuntos,
-                    color = partido.colorTextoPuntos,
+                    text = textoPuntos,
+                    color = colorTextoPuntos,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
                 )

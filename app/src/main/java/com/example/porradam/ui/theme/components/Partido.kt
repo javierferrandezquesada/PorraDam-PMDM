@@ -18,17 +18,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,37 +41,62 @@ fun Partido(
     equipoLocal: String,
     @DrawableRes escudoLocal: Int? = null,
     equipoVisitante: String,
-    @DrawableRes escudoVisitante: Int? = null
+    @DrawableRes escudoVisitante: Int? = null,
+    golesLocal: Int = 0,
+    golesVisitante: Int = 0,
+    onGolesLocalChange: (Int) -> Unit = {},
+    onGolesVisitanteChange: (Int) -> Unit = {},
+    onBorrarPronostico: (() -> Unit)? = null
 ) {
-    var golesLocal by remember { mutableStateOf(0) }
-    var golesVisitante by remember { mutableStateOf(0) }
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = Color.White,
+        shadowElevation = 3.dp,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+            // Fila Equipo Local
+            FilaEquipo(
+                nombreEquipo = equipoLocal,
+                escudoRecurso = escudoLocal,
+                goles = golesLocal,
+                alIncrementar = { onGolesLocalChange(golesLocal + 1) },
+                alDecrementar = { if (golesLocal > 0) onGolesLocalChange(golesLocal - 1) }
+            )
 
-    Column(modifier = modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        // Fila Equipo Local
-        FilaEquipo(
-            nombreEquipo = equipoLocal,
-            escudoRecurso = escudoLocal,
-            goles = golesLocal,
-            alIncrementar = { golesLocal++ },
-            alDecrementar = { if (golesLocal > 0) golesLocal-- }
-        )
+            Spacer(modifier = Modifier.height(6.dp))
 
-        Spacer(modifier = Modifier.height(6.dp))
+            // Fila Equipo Visitante
+            FilaEquipo(
+                nombreEquipo = equipoVisitante,
+                escudoRecurso = escudoVisitante,
+                goles = golesVisitante,
+                alIncrementar = { onGolesVisitanteChange(golesVisitante + 1) },
+                alDecrementar = { if (golesVisitante > 0) onGolesVisitanteChange(golesVisitante - 1) }
+            )
 
-        // Fila Equipo Visitante
-        FilaEquipo(
-            nombreEquipo = equipoVisitante,
-            escudoRecurso = escudoVisitante,
-            goles = golesVisitante,
-            alIncrementar = { golesVisitante++ },
-            alDecrementar = { if (golesVisitante > 0) golesVisitante-- }
-        )
-
-        HorizontalDivider(
-            modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
-            thickness = 1.dp,
-            color = Color(0xFFF1F5F9)
-        )
+            if (onBorrarPronostico != null && (golesLocal > 0 || golesVisitante > 0)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = onBorrarPronostico,
+                        modifier = Modifier.size(28.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.DeleteOutline,
+                            contentDescription = "Borrar pronóstico",
+                            tint = Color(0xFFB91C1C),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -91,7 +113,6 @@ private fun FilaEquipo(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        // Escudo + Nombre
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.weight(1f)
@@ -120,13 +141,14 @@ private fun FilaEquipo(
             )
         }
 
-        // Selector de Goles + Botones de Subir/Bajar
         Row(verticalAlignment = Alignment.CenterVertically) {
             Surface(
                 shape = RoundedCornerShape(10.dp),
                 color = Color.White,
                 border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
-                modifier = Modifier.width(60.dp).height(38.dp)
+                modifier = Modifier
+                    .width(60.dp)
+                    .height(38.dp)
             ) {
                 Row(
                     horizontalArrangement = Arrangement.Center,
@@ -150,9 +172,7 @@ private fun FilaEquipo(
 
             Spacer(modifier = Modifier.width(6.dp))
 
-            Column(
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Surface(
                     onClick = alIncrementar,
                     shape = RoundedCornerShape(6.dp),

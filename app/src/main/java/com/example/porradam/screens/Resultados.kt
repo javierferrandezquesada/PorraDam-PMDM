@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,8 +37,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.porradam.data.JornadaPorra
 import com.example.porradam.data.PartidoPorra
 import com.example.porradam.data.PorraDePrueba
-import com.example.porradam.ui.theme.MintGreen
 import com.example.porradam.ui.theme.MontserratFontFamily
+import com.example.porradam.ui.theme.components.PorraFilterChip
 
 enum class FiltroResultado(val etiqueta: String) {
     TODOS("Todos"),
@@ -160,16 +158,10 @@ fun Resultados(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FiltroResultado.entries.forEach { filtro ->
-                        FilterChip(
-                            selected = filtroActual == filtro,
-                            onClick = { onCambiarFiltro(filtro) },
-                            label = { Text(filtro.etiqueta) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MintGreen,
-                                selectedLabelColor = Color.Black,
-                                containerColor = Color.White.copy(alpha = 0.2f),
-                                labelColor = Color.White
-                            )
+                        PorraFilterChip(
+                            texto = filtro.etiqueta,
+                            seleccionado = filtroActual == filtro,
+                            onClick = { onCambiarFiltro(filtro) }
                         )
                     }
                 }

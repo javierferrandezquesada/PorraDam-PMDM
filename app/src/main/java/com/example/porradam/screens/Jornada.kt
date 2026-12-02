@@ -16,8 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -37,9 +35,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.porradam.data.JornadaPorra
 import com.example.porradam.data.PorraDePrueba
-import com.example.porradam.ui.theme.MintGreen
 import com.example.porradam.ui.theme.MontserratFontFamily
 import com.example.porradam.ui.theme.components.Partido
+import com.example.porradam.ui.theme.components.PorraFilterChip
 
 class JornadaViewModel : ViewModel() {
     val jornadas: List<JornadaPorra> = PorraDePrueba.jornadas
@@ -159,16 +157,10 @@ fun Jornada(
                 // Filtro por jornada usando FilterChip
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     jornadas.forEachIndexed { indice, j ->
-                        FilterChip(
-                            selected = indice == indiceSeleccionado,
-                            onClick = { onSeleccionarJornada(indice) },
-                            label = { Text(j.titulo) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MintGreen,
-                                selectedLabelColor = Color.Black,
-                                containerColor = Color.White.copy(alpha = 0.2f),
-                                labelColor = Color.White
-                            )
+                        PorraFilterChip(
+                            texto = j.titulo,
+                            seleccionado = indice == indiceSeleccionado,
+                            onClick = { onSeleccionarJornada(indice) }
                         )
                     }
                 }

@@ -23,8 +23,6 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -52,6 +50,7 @@ import com.example.porradam.data.Participante
 import com.example.porradam.data.leerParticipantes
 import com.example.porradam.ui.theme.MintGreen
 import com.example.porradam.ui.theme.MontserratFontFamily
+import com.example.porradam.ui.theme.components.PorraFilterChip
 
 enum class FiltroClasificacion(val etiqueta: String) {
     TODOS("Todos"),
@@ -229,16 +228,10 @@ fun Clasificacion(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FiltroClasificacion.entries.forEach { f ->
-                        FilterChip(
-                            selected = filtro == f,
-                            onClick = { onFiltroChange(f) },
-                            label = { Text(f.etiqueta) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MintGreen,
-                                selectedLabelColor = Color.Black,
-                                containerColor = Color.White.copy(alpha = 0.2f),
-                                labelColor = Color.White
-                            )
+                        PorraFilterChip(
+                            texto = f.etiqueta,
+                            seleccionado = filtro == f,
+                            onClick = { onFiltroChange(f) }
                         )
                     }
                 }

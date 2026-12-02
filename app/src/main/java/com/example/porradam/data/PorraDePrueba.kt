@@ -66,16 +66,4 @@ object PorraDePrueba {
             )
         )
     )
-
-    val participantes: List<Participante> = listOf(
-        Participante("LUCÍA R.", 45),
-        Participante("PabloDev", 41),
-        Participante("Nerea_K", 40),
-        Participante("Hugo M.", 35),
-        Participante("Aitana", 33),
-        Participante("xavier.dev", 30),
-        Participante("Iván G.", 27),
-        Participante("Sara P.", 26),
-        Participante("Dani_804", 19)
-    )
 }

@@ -25,11 +25,11 @@ PorraDAM simula una porra de LaLiga para un grupo de clase. Todos los datos son 
 
 | Pantalla | Archivo | Qué hace |
 |---|---|---|
-| **Bienvenida** | `screens/PantallaBienvenida.kt` | Formulario de entrada con *alias* y *código de grupo*. Al pulsar «Entrar en la porra» se guarda el alias en el `SesionViewModel` y se muestra la pantalla principal. |
-| **Jornada** | `screens/Jornada.kt` | Lista de los partidos de la jornada seleccionada (filtro con `FilterChip`). Permite subir/bajar los goles de cada equipo, borrar un pronóstico o todos y «guardar» los pronósticos (solo cambia el estado visual del botón; no persiste). |
-| **Resultados** | `screens/Resultados.kt` | Resultados oficiales de cada partido frente al pronóstico del usuario, con los puntos obtenidos y el total de la jornada. Filtros *Todos / Acertados / Fallados* y selector de jornada (rota entre las jornadas al pulsarlo). |
+| **Bienvenida** | `screens/PantallaBienvenida.kt` | Formulario de entrada con *alias* y *código de grupo*. Al pulsar «Entrar en la porra» se guardan el alias y el grupo en el `SesionViewModel` y se muestra la pantalla principal. |
+| **Jornada** | `screens/Jornada.kt` | Lista de los partidos de la jornada (una sola jornada de prueba). Permite subir/bajar los goles de cada equipo, borrar un pronóstico o todos y «guardar» los pronósticos (solo cambia el estado visual del botón; no persiste). |
+| **Resultados** | `screens/Resultados.kt` | Resultados oficiales de cada partido frente al pronóstico del usuario, con los puntos obtenidos (verde si se acierta, rojo si no) y el total de la jornada. |
 | **Clasificación** | `screens/Clasificacion.kt` | Ranking de participantes cargado desde `assets/participantes.json`, con el usuario actual destacado. Incluye búsqueda por nombre, filtro *Todos / Top 3*, edición del propio alias mediante `AlertDialog` y borrado de participantes. |
-| **Perfil** | `screens/Perfil.kt` | Marcador de posición («Pantalla en desarrollo...») para completar la barra inferior. |
+| **Perfil** | `screens/Perfil.kt` | Muestra el alias y el grupo del usuario y permite editarlos con un formulario validado. El alias se comparte con Jornada y Clasificación a través del `SesionViewModel`. |
 
 Las cuatro últimas pantallas comparten un `Scaffold` con barra superior (`PorraTopAppBar`) y barra de navegación inferior (`PorraNavigationBar`), sobre un fondo de imagen común (`Background`).
 
@@ -183,24 +183,24 @@ Leyenda: ✅ implementado · 🟡 parcial · ❌ pendiente
 ### Modelo de datos 🟡
 
 - ✅ `PartidoPorra`, `JornadaPorra` y `Participante` son `data class` con todas sus propiedades `val` y listas de solo lectura (`List`).
-- ✅ Valores opcionales modelados con nulos (`golesLocal: Int? = null` para partidos no jugados).
 - 🟡 El modelo **no está totalmente separado de Android**: `PartidoPorra` guarda el escudo como `Int` de `R.drawable`, y `Pestanas` (en `navigation`) depende de `ImageVector` de Compose.
 - ❌ Los textos de la interfaz están *hardcodeados* en los *composables*; `strings.xml` solo contiene `app_name`.
 
 ### Formularios y validación 🟡
 
 - ✅ `PantallaBienvenida`: dos `OutlinedTextField` (alias y código de grupo) con `rememberSaveable`, iconos y *placeholders*.
+- ✅ Pantalla Perfil para editar alias y código de grupo, con mensaje de error (`isError` / `supportingText`) si el alias queda vacío y botón «Guardar cambios» deshabilitado mientras no haya cambios válidos.
 - ✅ Diálogo de edición de alias en Clasificación (`AlertDialog` + `OutlinedTextField`).
 - ✅ Buscador con botón de limpiar en Clasificación.
-- 🟡 Validación mínima: un alias vacío se sustituye por «Sin Usuario» (`SesionViewModel.entrar`), el nuevo alias se ignora si está en blanco y se recorta con `trim()`, y los contadores de goles no bajan de 0.
-- ❌ El código de grupo no se valida ni se usa; no se muestran mensajes de error (`isError` / `supportingText`) ni se deshabilita el botón de entrada.
+- 🟡 En la bienvenida la validación es mínima: un alias vacío se sustituye por «Sin Usuario» (`SesionViewModel.entrar`). El nuevo alias se ignora si está en blanco y se recorta con `trim()`, y los contadores de goles no bajan de 0.
+- 🟡 El código de grupo es opcional y no se valida; solo se guarda y se edita en Perfil.
 
 ### Listas 🟡
 
 - ✅ `LazyColumn` en Jornada, Resultados y Clasificación, con cabecera (`item {}`) y elementos (`items {}`).
 - ✅ Claves estables: `key = { it.id }` en partidos; en Clasificación se usa `key = { it.nombre }` (funciona, pero depende de que los nombres sean únicos).
-- ✅ Filtrado de listas con `FilterChip` y búsqueda por texto; borrado de elementos.
-- ✅ Componentes reutilizables: `Partido`, `PorraTopAppBar`, `PorraNavigationBar`, `Background`, y filas privadas `FilaParticipante`, `InsigniaPosicion`, `FilaPartidoResultado`.
+- ✅ Filtrado de la clasificación con `FilterChip` (*Todos / Top 3*) y búsqueda por texto; borrado de elementos.
+- ✅ Componentes reutilizables: `Partido`, `PorraFilterChip`, `PorraTopAppBar`, `PorraNavigationBar`, `Background`, y filas privadas `FilaParticipante`, `InsigniaPosicion`, `FilaPartidoResultado`.
 - ❌ No hay ninguna función `@Preview` en el proyecto.
 
 ### Navegación 🟡

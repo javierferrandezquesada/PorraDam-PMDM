@@ -13,11 +13,27 @@ class SesionViewModel : ViewModel() {
     var alias by mutableStateOf<String?>(null)
         private set
 
+    var grupo by mutableStateOf("")
+        private set
+
     var pestanaActual by mutableStateOf(Pestanas.JORNADA)
         private set
 
-    fun entrar(nombre: String) {
+    fun entrar(nombre: String, codigoGrupo: String) {
         alias = nombre.ifBlank { "Sin Usuario" }
+        grupo = codigoGrupo.trim()
+    }
+
+    // Se usa desde Clasificación (diálogo) y desde Perfil: un único alias para toda la app
+    fun editarAlias(nuevoAlias: String) {
+        if (nuevoAlias.isNotBlank()) {
+            alias = nuevoAlias.trim()
+        }
+    }
+
+    fun actualizarPerfil(nuevoAlias: String, nuevoGrupo: String) {
+        editarAlias(nuevoAlias)
+        grupo = nuevoGrupo.trim()
     }
 
     fun cambiarPestana(nueva: Pestanas) {
@@ -39,8 +55,11 @@ fun PorraApp(
     } else {
         PantallaPrincipal(
             alias = actual,
+            grupo = vm.grupo,
             pestana = vm.pestanaActual,
             onPestanaSelected = vm::cambiarPestana,
+            onEditarAlias = vm::editarAlias,
+            onGuardarPerfil = vm::actualizarPerfil,
             modifier = modifier
         )
     }

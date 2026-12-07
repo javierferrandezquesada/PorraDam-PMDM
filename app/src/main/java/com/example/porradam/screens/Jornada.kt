@@ -21,7 +21,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -37,27 +36,15 @@ import com.example.porradam.data.JornadaPorra
 import com.example.porradam.data.PorraDePrueba
 import com.example.porradam.ui.theme.MontserratFontFamily
 import com.example.porradam.ui.theme.components.Partido
-import com.example.porradam.ui.theme.components.PorraFilterChip
 
 class JornadaViewModel : ViewModel() {
-    val jornadas: List<JornadaPorra> = PorraDePrueba.jornadas
-
-    var indiceJornada by mutableIntStateOf(0)
-        private set
+    val jornada: JornadaPorra = PorraDePrueba.jornada
 
     // Mapa partidoId -> Pair(golesLocal, golesVisitante)
     val pronosticos = mutableStateMapOf<String, Pair<Int, Int>>()
 
     var guardado by mutableStateOf(false)
         private set
-
-    val jornadaActual: JornadaPorra
-        get() = jornadas[indiceJornada]
-
-    fun seleccionarJornada(indice: Int) {
-        indiceJornada = indice
-        guardado = false
-    }
 
     fun editarGoles(partidoId: String, local: Int, visitante: Int) {
         pronosticos[partidoId] = local to visitante
@@ -70,7 +57,7 @@ class JornadaViewModel : ViewModel() {
     }
 
     fun borrarTodos() {
-        jornadaActual.partidos.forEach { pronosticos.remove(it.id) }
+        pronosticos.clear()
         guardado = false
     }
 
@@ -87,12 +74,9 @@ fun JornadaRuta(
 ) {
     Jornada(
         alias = alias,
-        jornadas = vm.jornadas,
-        indiceSeleccionado = vm.indiceJornada,
-        jornada = vm.jornadaActual,
+        jornada = vm.jornada,
         pronosticos = vm.pronosticos,
         guardado = vm.guardado,
-        onSeleccionarJornada = vm::seleccionarJornada,
         onEditarGoles = vm::editarGoles,
         onBorrarPartido = vm::borrarPronostico,
         onBorrarTodos = vm::borrarTodos,
@@ -104,12 +88,9 @@ fun JornadaRuta(
 @Composable
 fun Jornada(
     alias: String,
-    jornadas: List<JornadaPorra>,
-    indiceSeleccionado: Int,
     jornada: JornadaPorra,
     pronosticos: Map<String, Pair<Int, Int>>,
     guardado: Boolean,
-    onSeleccionarJornada: (Int) -> Unit,
     onEditarGoles: (String, Int, Int) -> Unit,
     onBorrarPartido: (String) -> Unit,
     onBorrarTodos: () -> Unit,
@@ -150,19 +131,6 @@ fun Jornada(
                         color = Color.White.copy(alpha = 0.8f),
                         fontSize = 12.sp
                     )
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Filtro por jornada usando FilterChip
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    jornadas.forEachIndexed { indice, j ->
-                        PorraFilterChip(
-                            texto = j.titulo,
-                            seleccionado = indice == indiceSeleccionado,
-                            onClick = { onSeleccionarJornada(indice) }
-                        )
-                    }
                 }
             }
         }

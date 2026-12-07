@@ -18,8 +18,11 @@ import com.example.porradam.ui.theme.components.PorraTopAppBar
 @Composable
 fun PantallaPrincipal(
     alias: String,
+    grupo: String,
     pestana: Pestanas,
     onPestanaSelected: (Pestanas) -> Unit,
+    onEditarAlias: (String) -> Unit,
+    onGuardarPerfil: (alias: String, grupo: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -39,8 +42,8 @@ fun PantallaPrincipal(
             when (pestana) {
                 Pestanas.JORNADA -> JornadaRuta(alias = alias, modifier = m)
                 Pestanas.RESULTADOS -> ResultadosRuta(modifier = m)
-                Pestanas.CLASIFICACION -> ClasificacionRuta(alias = alias, modifier = m)
-                Pestanas.PERFIL -> Perfil(modifier = m)
+                Pestanas.CLASIFICACION -> ClasificacionRuta(alias = alias, onEditarAlias = onEditarAlias, modifier = m)
+                Pestanas.PERFIL -> Perfil(alias = alias, grupo = grupo, onGuardar = onGuardarPerfil, modifier = m)
             }
         }
     }

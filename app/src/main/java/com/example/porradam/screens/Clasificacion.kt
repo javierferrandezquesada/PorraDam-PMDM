@@ -67,9 +67,6 @@ class ClasificacionViewModel : ViewModel() {
     var filtro by mutableStateOf(FiltroClasificacion.TODOS)
         private set
 
-    var aliasEditado by mutableStateOf<String?>(null)
-        private set
-
     fun cargar(lista: List<Participante>) {
         if (cargado) return
         participantes.addAll(lista)
@@ -84,12 +81,6 @@ class ClasificacionViewModel : ViewModel() {
         filtro = nuevo
     }
 
-    fun editarAlias(nuevoAlias: String) {
-        if (nuevoAlias.isNotBlank()) {
-            aliasEditado = nuevoAlias.trim()
-        }
-    }
-
     fun borrar(participante: Participante) {
         participantes.remove(participante)
     }
@@ -98,6 +89,7 @@ class ClasificacionViewModel : ViewModel() {
 @Composable
 fun ClasificacionRuta(
     alias: String,
+    onEditarAlias: (String) -> Unit,
     modifier: Modifier = Modifier,
     vm: ClasificacionViewModel = viewModel()
 ) {
@@ -108,12 +100,12 @@ fun ClasificacionRuta(
 
     Clasificacion(
         participantes = vm.participantes,
-        alias = vm.aliasEditado ?: alias,
+        alias = alias,
         busqueda = vm.busqueda,
         filtro = vm.filtro,
         onBusquedaChange = vm::cambiarBusqueda,
         onFiltroChange = vm::cambiarFiltro,
-        onEditarAlias = vm::editarAlias,
+        onEditarAlias = onEditarAlias,
         onBorrar = vm::borrar,
         modifier = modifier
     )

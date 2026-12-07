@@ -2,7 +2,6 @@ package com.example.porradam.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,10 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,46 +30,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.porradam.data.JornadaPorra
-import com.example.porradam.data.PartidoPorra
 import com.example.porradam.data.PorraDePrueba
 import com.example.porradam.ui.theme.MontserratFontFamily
-import com.example.porradam.ui.theme.components.PorraFilterChip
-
-enum class FiltroResultado(val etiqueta: String) {
-    TODOS("Todos"),
-    ACERTADOS("Acertados"),
-    FALLADOS("Fallados")
-}
 
 class ResultadosViewModel : ViewModel() {
-    private val jornadas: List<JornadaPorra> = PorraDePrueba.jornadas
-
-    var indiceJornada by mutableIntStateOf(0)
-        private set
-
-    var filtroActual by mutableStateOf(FiltroResultado.TODOS)
-        private set
-
-    val jornadaActual: JornadaPorra
-        get() = jornadas[indiceJornada]
-
-    val partidosFiltrados: List<PartidoPorra>
-        get() = when (filtroActual) {
-            FiltroResultado.TODOS -> jornadaActual.partidos
-            FiltroResultado.ACERTADOS -> jornadaActual.partidos.filter { it.puntos > 0 }
-            FiltroResultado.FALLADOS -> jornadaActual.partidos.filter { it.golesLocal != null && it.puntos == 0 }
-        }
+    val jornada: JornadaPorra = PorraDePrueba.jornada
 
     val totalPuntos: Int
-        get() = jornadaActual.partidos.sumOf { it.puntos }
-
-    fun cambiarJornada() {
-        indiceJornada = (indiceJornada + 1) % jornadas.size
-    }
-
-    fun cambiarFiltro(nuevo: FiltroResultado) {
-        filtroActual = nuevo
-    }
+        get() = jornada.partidos.sumOf { it.puntos }
 }
 
 @Composable
@@ -83,12 +46,8 @@ fun ResultadosRuta(
     vm: ResultadosViewModel = viewModel()
 ) {
     Resultados(
-        jornada = vm.jornadaActual,
-        partidos = vm.partidosFiltrados,
-        filtroActual = vm.filtroActual,
+        jornada = vm.jornada,
         totalPuntos = vm.totalPuntos,
-        onCambiarJornada = vm::cambiarJornada,
-        onCambiarFiltro = vm::cambiarFiltro,
         modifier = modifier
     )
 }
@@ -96,21 +55,13 @@ fun ResultadosRuta(
 @Composable
 fun Resultados(
     jornada: JornadaPorra,
-    partidos: List<PartidoPorra>,
-    filtroActual: FiltroResultado,
     totalPuntos: Int,
-    onCambiarJornada: () -> Unit,
-    onCambiarFiltro: (FiltroResultado) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val verdeFondo = Color(0xFFD1FAE5)
     val verdeTexto = Color(0xFF047857)
     val rojoFondo = Color(0xFFFEE2E2)
     val rojoTexto = Color(0xFFB91C1C)
-    val grisFondo = Color(0xFFF1F5F9)
-    val grisTexto = Color(0xFF64748B)
-
-    val hayJugados = jornada.partidos.any { it.golesLocal != null }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -118,73 +69,43 @@ fun Resultados(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Column {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = "Resultados",
-                            color = Color.White,
-                            fontFamily = MontserratFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 26.sp
-                        )
-                        Text(
-                            text = "Resultados oficiales y puntos obtenidos",
-                            color = Color.White.copy(alpha = 0.9f),
-                            fontSize = 13.sp
-                        )
-                    }
-
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = Color.White.copy(alpha = 0.25f),
-                        modifier = Modifier.clickable { onCambiarJornada() }
-                    ) {
-                        Text(
-                            text = "${jornada.titulo} ▾",
-                            color = Color.White,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                        )
-                    }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = "Resultados",
+                        color = Color.White,
+                        fontFamily = MontserratFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 26.sp
+                    )
+                    Text(
+                        text = "Resultados oficiales y puntos obtenidos",
+                        color = Color.White.copy(alpha = 0.9f),
+                        fontSize = 13.sp
+                    )
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FiltroResultado.entries.forEach { filtro ->
-                        PorraFilterChip(
-                            texto = filtro.etiqueta,
-                            seleccionado = filtroActual == filtro,
-                            onClick = { onCambiarFiltro(filtro) }
-                        )
-                    }
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = Color.White.copy(alpha = 0.25f)
+                ) {
+                    Text(
+                        text = jornada.titulo,
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
                 }
             }
         }
 
-        items(partidos, key = { it.id }) { partido ->
-            val jugado = partido.golesLocal != null && partido.golesVisitante != null
-            val fondo = when {
-                !jugado -> grisFondo
-                partido.puntos > 0 -> verdeFondo
-                else -> rojoFondo
-            }
-            val colorTexto = when {
-                !jugado -> grisTexto
-                partido.puntos > 0 -> verdeTexto
-                else -> rojoTexto
-            }
-            val textoPts = when {
-                !jugado -> "-"
-                partido.puntos > 0 -> "+${partido.puntos}"
-                else -> "0"
-            }
+        items(jornada.partidos, key = { it.id }) { partido ->
+            val acertado = partido.puntos > 0
 
             Surface(
                 shape = RoundedCornerShape(18.dp),
@@ -196,14 +117,14 @@ fun Resultados(
                     FilaPartidoResultado(
                         equipoLocal = partido.equipoLocal,
                         escudoLocal = partido.escudoLocal,
-                        golesLocal = partido.golesLocal?.toString() ?: "-",
+                        golesLocal = partido.golesLocal.toString(),
                         equipoVisitante = partido.equipoVisitante,
                         escudoVisitante = partido.escudoVisitante,
-                        golesVisitante = partido.golesVisitante?.toString() ?: "-",
+                        golesVisitante = partido.golesVisitante.toString(),
                         miPronostico = partido.miPronostico,
-                        textoPuntos = textoPts,
-                        fondoPuntos = fondo,
-                        colorTextoPuntos = colorTexto
+                        textoPuntos = if (acertado) "+${partido.puntos}" else "0",
+                        fondoPuntos = if (acertado) verdeFondo else rojoFondo,
+                        colorTextoPuntos = if (acertado) verdeTexto else rojoTexto
                     )
                 }
             }
@@ -234,10 +155,10 @@ fun Resultados(
                         )
                     }
                     Text(
-                        text = if (hayJugados) "+$totalPuntos pts" else "Pendiente",
+                        text = "+$totalPuntos pts",
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
-                        color = if (hayJugados) Color(0xFF10B981) else grisTexto
+                        color = Color(0xFF10B981)
                     )
                 }
             }

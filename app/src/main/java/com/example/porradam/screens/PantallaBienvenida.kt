@@ -42,7 +42,7 @@ import com.example.porradam.ui.theme.MontserratFontFamily
 import com.example.porradam.ui.theme.components.Background
 
 @Composable
-fun PantallaBienvenida(onEntrar: (alias: String) -> Unit, modifier: Modifier = Modifier) {
+fun PantallaBienvenida(onEntrar: (alias: String, grupo: String) -> Unit, modifier: Modifier = Modifier) {
     var alias by rememberSaveable { mutableStateOf("") }
     var codigoGrupo by rememberSaveable { mutableStateOf("") }
 
@@ -160,7 +160,7 @@ fun PantallaBienvenida(onEntrar: (alias: String) -> Unit, modifier: Modifier = M
                     Spacer(modifier = Modifier.height(20.dp))
 
                     Button(
-                        onClick = { onEntrar(alias.trim()) },
+                        onClick = { onEntrar(alias.trim(), codigoGrupo.trim()) },
                         shape = RoundedCornerShape(50.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.Black,
